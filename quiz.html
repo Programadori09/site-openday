@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AuditaSim | Diagnóstico Adaptativo IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Container com largura máxima controlada - NÃO OCUPA TELA TODA */
+        .quiz-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .gold-vibrant { color: #F9C851; }
+        .gold-medium { color: #D4A017; }
+        .bg-gold-medium { background: #D4A017; }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+        
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #8B5A2B 0%, #D4A017 100%);
+            transform: translateY(-2px);
+        }
+        
+        .btn-sair {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-sair:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: #D4A017;
+        }
+        
+        .card-premium {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+        }
+        
+        .option-card {
+            border: 2px solid #E5E7EB;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            border-color: #D4A017;
+            background: rgba(212, 160, 23, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .option-card.selected {
+            border-color: #D4A017;
+            background: linear-gradient(135deg, rgba(212, 160, 23, 0.1), rgba(249, 200, 81, 0.05));
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .question-fade {
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .ia-notification {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @media (max-width: 768px) {
+            .card-premium {
+                border-radius: 1rem;
+            }
+            .option-card {
+                padding: 0.75rem !important;
+            }
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="card-premium overflow-hidden">
+        
+        <!-- Header - com botão SAIR adicionado -->
+        <div class="bg-gradient-to-r from-black via-black to-gray-900 px-4 md:px-6 py-4 border-b border-[#D4A017]/20">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4A017] to-[#F9C851] flex items-center justify-center">
+                        <i class="fas fa-robot text-black text-base"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg md:text-xl font-bold text-white">Audita<span class="text-[#F9C851]">Sim</span> IA</h1>
+                        <p class="text-xs text-gray-400">Diagnóstico Adaptativo</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div class="px-2 md:px-3 py-1 rounded-full bg-[#D4A017]/10 text-[#D4A017] text-xs font-semibold">
+                        <i class="fas fa-brain mr-1"></i> IA Ativa
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400">Progresso</p>
+                        <p class="text-sm font-bold text-white"><span id="perguntaAtualNum">1</span>/<span id="totalPerguntasNum">30</span></p>
+                    </div>
+                    <!-- BOTÃO SAIR AQUI -->
+                    <button onclick="sairDoQuiz()" class="btn-sair px-3 md:px-4 py-1.5 rounded-xl text-white text-sm hover:text-[#D4A017] transition flex items-center gap-1">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info utilizador compacta -->
+        <div class="px-4 md:px-6 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2 text-sm">
+                <i class="fas fa-building text-[#D4A017] text-xs"></i>
+                <span class="text-gray-600">Empresa:</span>
+                <span id="nomeUsuario" class="font-semibold text-gray-800 text-sm">---</span>
+            </div>
+            <div id="iaMensagem" class="text-xs text-[#D4A017] flex items-center gap-1">
+                <i class="fas fa-microchip"></i>
+                <span class="hidden sm:inline">Sistema adaptativo</span>
+            </div>
+        </div>
+        
+        <!-- Barra de progresso compacta -->
+        <div class="px-4 md:px-6 pt-4">
+            <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>Diagnóstico com IA</span>
+                <span id="progressoPercentual">0%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-[#D4A017] to-[#F9C851] rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <!-- Área da pergunta -->
+        <div id="questionArea" class="px-4 md:px-6 py-6 md:py-8 min-h-[420px] flex flex-col">
+            <div id="questionContent" class="flex-1 question-fade"></div>
+        </div>
+        
+        <!-- Botões de navegação -->
+        <div class="px-4 md:px-6 pb-6 flex justify-between gap-3">
+            <button id="btnAnterior" onclick="perguntaAnterior()" 
+                class="px-4 md:px-6 py-2 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base">
+                <i class="fas fa-arrow-left mr-1 md:mr-2"></i> <span class="hidden xs:inline">Anterior</span>
+            </button>
+            
+            <button id="btnProximo" onclick="proximaPergunta()" 
+                class="btn-gold px-4 md:px-8 py-2 rounded-xl text-black font-bold transition flex items-center gap-1 md:gap-2 text-sm md:text-base">
+                <span>Próxima</span> <i class="fas fa-arrow-right text-xs md:text-sm"></i>
+            </button>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+    // ==================== 30 PERGUNTAS DIRECIONADAS ====================
+    const bancoPerguntas = [
+        { id: 1, texto: "A sua empresa possui um código de ética formalmente documentado e comunicado a todos os colaboradores?", categoria: "Governança", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, completamente implementado" }, { valor: 3, texto: "Parcialmente implementado" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 2, texto: "A sua empresa realiza segregação de funções nos processos financeiros?", categoria: "Controlo Interno", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, totalmente segregado" }, { valor: 3, texto: "Parcialmente" }, { valor: 1, texto: "Não há segregação" } ] },
+        { id: 3, texto: "A sua empresa tem um processo formal de avaliação de riscos?", categoria: "Gestão de Riscos", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, estruturado e periódico" }, { valor: 3, texto: "Eventual, sem estrutura" }, { valor: 1, texto: "Não existe" } ] },
+        { id: 4, texto: "A sua empresa mantém todas as obrigações fiscais e legais em dia?", categoria: "Compliance", peso: 5, opcoes: [
+            { valor: 5, texto: "Totalmente em dia" }, { valor: 3, texto: "Maioria em dia" }, { valor: 1, texto: "Há pendências significativas" } ] },
+        { id: 5, texto: "A sua empresa realiza auditorias internas periódicas?", categoria: "Auditoria", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, semestralmente ou mais" }, { valor: 3, texto: "Anualmente" }, { valor: 1, texto: "Raramente ou nunca" } ] },
+        { id: 6, texto: "A sua empresa utiliza indicadores de desempenho (KPIs) para monitorar processos?", categoria: "Monitorização", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, dashboard atualizado" }, { valor: 3, texto: "Alguns KPIs" }, { valor: 1, texto: "Não utiliza" } ] },
+        { id: 7, texto: "A sua empresa possui canais de denúncia acessíveis e seguros?", categoria: "Integridade", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, canal independente" }, { valor: 3, texto: "Existe, mas limitado" }, { valor: 1, texto: "Não existe" } ] },
+        { id: 8, texto: "A sua empresa investe em tecnologia para automatizar processos financeiros?", categoria: "Tecnologia", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, ERP integrado" }, { valor: 3, texto: "Sistemas básicos" }, { valor: 1, texto: "Processos manuais" } ] },
+        { id: 9, texto: "A liderança da sua empresa demonstra compromisso com a conformidade?", categoria: "Cultura", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, liderança exemplar" }, { valor: 3, texto: "Parcialmente" }, { valor: 1, texto: "Não prioriza" } ] },
+        { id: 10, texto: "A sua empresa possui um código de conduta para fornecedores?", categoria: "Fornecedores", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, aplicado rigorosamente" }, { valor: 3, texto: "Existe formalmente" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 11, texto: "A sua empresa realiza due diligence em novos parceiros?", categoria: "Due Diligence", peso: 5, opcoes: [
+            { valor: 5, texto: "Sempre, com critérios claros" }, { valor: 3, texto: "Ocasionalmente" }, { valor: 1, texto: "Não realiza" } ] },
+        { id: 12, texto: "A sua empresa tem políticas formais de combate à corrupção?", categoria: "Anticorrupção", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, políticas robustas" }, { valor: 3, texto: "Existem, mas frágeis" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 13, texto: "A sua empresa realiza treinamentos sobre ética e compliance?", categoria: "Treinamento", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, anualmente ou mais" }, { valor: 3, texto: "Eventualmente" }, { valor: 1, texto: "Não realiza" } ] },
+        { id: 14, texto: "A sua empresa possui um plano de continuidade de negócios?", categoria: "Resiliência", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, testado e atualizado" }, { valor: 3, texto: "Existe, mas não testado" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 15, texto: "A sua empresa tem políticas de proteção de dados (LGPD/GDPR)?", categoria: "Privacidade", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, totalmente compliant" }, { valor: 3, texto: "Em implementação" }, { valor: 1, texto: "Não trata adequadamente" } ] },
+        { id: 16, texto: "A sua empresa realiza reconciliações bancárias regularmente?", categoria: "Contabilidade", peso: 5, opcoes: [
+            { valor: 5, texto: "Diariamente/semanalmente" }, { valor: 3, texto: "Mensalmente" }, { valor: 1, texto: "Raramente" } ] },
+        { id: 17, texto: "A sua empresa possui um orçamento anual formal?", categoria: "Orçamento", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, com desvios analisados" }, { valor: 3, texto: "Existe, mas pouco monitorado" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 18, texto: "A sua empresa tem políticas de aprovação de despesas?", categoria: "Compras", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, níveis claros" }, { valor: 3, texto: "Parcialmente definido" }, { valor: 1, texto: "Inexistente" } ] },
+        { id: 19, texto: "A sua empresa mantém documentação organizada para auditorias?", categoria: "Documentação", peso: 5, opcoes: [
+            { valor: 5, texto: "Totalmente organizada" }, { valor: 3, texto: "Parcialmente" }, { valor: 1, texto: "Desorganizada" } ] },
+        { id: 20, texto: "A sua empresa realiza avaliações de clima organizacional?", categoria: "Clima", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, periodicamente" }, { valor: 3, texto: "Raramente" }, { valor: 1, texto: "Nunca" } ] },
+        { id: 21, texto: "A sua empresa possui um comité de auditoria independente?", categoria: "Governança", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, atuante" }, { valor: 3, texto: "Existe formalmente" }, { valor: 1, texto: "Não existe" } ] },
+        { id: 22, texto: "A sua empresa utiliza softwares de gestão de riscos?", categoria: "Tecnologia", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, especializado" }, { valor: 3, texto: "Planilhas básicas" }, { valor: 1, texto: "Não utiliza" } ] },
+        { id: 23, texto: "A sua empresa realiza testes de segurança da informação?", categoria: "Segurança", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, regularmente" }, { valor: 3, texto: "Já realizou" }, { valor: 1, texto: "Nunca" } ] },
+        { id: 24, texto: "A sua empresa tem políticas de prevenção à lavagem de dinheiro?", categoria: "PLD", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, robustas" }, { valor: 3, texto: "Básicas" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 25, texto: "A sua empresa mantém registro de incidentes e ações corretivas?", categoria: "Correção", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, sistemático" }, { valor: 3, texto: "Informal" }, { valor: 1, texto: "Não mantém" } ] },
+        { id: 26, texto: "A sua empresa possui um programa de integridade formalizado?", categoria: "Integridade", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, certificado" }, { valor: 3, texto: "Em desenvolvimento" }, { valor: 1, texto: "Não possui" } ] },
+        { id: 27, texto: "A sua empresa realiza auditorias externas independentes?", categoria: "Auditoria", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, anualmente" }, { valor: 3, texto: "Esporadicamente" }, { valor: 1, texto: "Nunca" } ] },
+        { id: 28, texto: "A sua empresa tem um canal de compliance para dúvidas?", categoria: "Compliance", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, acessível" }, { valor: 3, texto: "Limitado" }, { valor: 1, texto: "Não existe" } ] },
+        { id: 29, texto: "A sua empresa monitora listas restritivas de parceiros?", categoria: "Due Diligence", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, automaticamente" }, { valor: 3, texto: "Manual" }, { valor: 1, texto: "Não monitora" } ] },
+        { id: 30, texto: "A sua empresa possui política de sustentabilidade?", categoria: "ESG", peso: 5, opcoes: [
+            { valor: 5, texto: "Sim, integrada à estratégia" }, { valor: 3, texto: "Existe formalmente" }, { valor: 1, texto: "Não possui" } ] }
+    ];
+    
+    // ==================== VARIÁVEIS ====================
+    let perguntasAtivas = [...bancoPerguntas];
+    let respostas = [];
+    let perguntaAtual = 0;
+    let adaptacaoRealizada = false;
+    
+    // ==================== FUNÇÃO SAIR ====================
+    function sairDoQuiz() {
+        if(confirm("Tem certeza que deseja sair? O progresso não salvo será perdido.")) {
+            window.location.href = "index.html";
+        }
+    }
+    
+    // ==================== IA ADAPTATIVA ====================
+    function avaliarDesempenhoIA() {
+        if(adaptacaoRealizada) return;
+        
+        const respondidas = respostas.filter(r => r !== null).length;
+        if(respondidas < 4) return;
+        
+        let soma = 0;
+        let count = 0;
+        for(let i = 0; i < respostas.length; i++) {
+            if(respostas[i] !== null) {
+                soma += respostas[i].valor;
+                count++;
+            }
+        }
+        const mediaAtual = soma / count;
+        const percentualAtual = (mediaAtual / 5) * 100;
+        
+        if(percentualAtual >= 80 && perguntasAtivas.length > 20 && !adaptacaoRealizada) {
+            const novasPerguntas = perguntasAtivas.slice(0, 20);
+            perguntasAtivas = novasPerguntas;
+            adaptacaoRealizada = true;
+            mostrarIAMensagem(`✨ Excelente desempenho! Reduzimos para 20 perguntas direcionadas.`, "success");
+            reorganizarPerguntas();
+        }
+        else if(percentualAtual < 45 && perguntasAtivas.length < 35 && !adaptacaoRealizada) {
+            const perguntasExtras = [
+                { id: 31, texto: "A sua empresa já sofreu fraudes ou desvios?", categoria: "Risco", peso: 5, opcoes: [
+                    { valor: 1, texto: "Sim, múltiplos casos" }, { valor: 3, texto: "Sim, caso isolado" }, { valor: 5, texto: "Não, nunca" } ] },
+                { id: 32, texto: "A sua empresa tem plano de ação para deficiências de controlo?", categoria: "Correção", peso: 5, opcoes: [
+                    { valor: 1, texto: "Não temos" }, { valor: 3, texto: "Em elaboração" }, { valor: 5, texto: "Sim, implementado" } ] },
+                { id: 33, texto: "A sua empresa possui seguros para riscos operacionais?", categoria: "Proteção", peso: 5, opcoes: [
+                    { valor: 1, texto: "Não possui" }, { valor: 3, texto: "Básico" }, { valor: 5, texto: "Cobertura completa" } ] }
+            ];
+            perguntasAtivas.push(...perguntasExtras);
+            adaptacaoRealizada = true;
+            mostrarIAMensagem(`⚠️ A identificar fragilidades. Adicionamos 3 perguntas para diagnóstico completo.`, "warning");
+            reorganizarPerguntas();
+        }
+        else if(!adaptacaoRealizada) {
+            adaptacaoRealizada = true;
+            mostrarIAMensagem(`📊 IA adaptativa ativa! Continuamos com diagnóstico personalizado.`, "info");
+        }
+    }
+    
+    function reorganizarPerguntas() {
+        const totalAtual = perguntasAtivas.length;
+        document.getElementById('totalPerguntasNum').innerText = totalAtual;
+        
+        const novasRespostas = new Array(totalAtual).fill(null);
+        for(let i = 0; i < Math.min(respostas.length, totalAtual); i++) {
+            novasRespostas[i] = respostas[i];
+        }
+        respostas = novasRespostas;
+        
+        if(perguntaAtual >= totalAtual) perguntaAtual = totalAtual - 1;
+        if(perguntaAtual < 0) perguntaAtual = 0;
+        
+        carregarPergunta();
+        atualizarProgresso();
+    }
+    
+    function mostrarIAMensagem(mensagem, tipo) {
+        const iaDiv = document.getElementById('iaMensagem');
+        if(iaDiv) {
+            const cor = tipo === 'success' ? 'text-green-500' : (tipo === 'warning' ? 'text-yellow-500' : 'text-[#D4A017]');
+            iaDiv.innerHTML = `<i class="fas fa-robot ${cor}"></i> <span class="text-xs">${mensagem}</span>`;
+            setTimeout(() => {
+                if(iaDiv) iaDiv.innerHTML = `<i class="fas fa-microchip"></i> <span class="hidden sm:inline">IA adaptativa</span>`;
+            }, 5000);
+        }
+    }
+    
+    function atualizarProgresso() {
+        const respondidas = respostas.filter(r => r !== null).length;
+        const percentual = (respondidas / perguntasAtivas.length) * 100;
+        document.getElementById('progressBar').style.width = `${percentual}%`;
+        document.getElementById('progressoPercentual').innerText = `${Math.round(percentual)}%`;
+        document.getElementById('perguntaAtualNum').innerText = perguntaAtual + 1;
+        document.getElementById('totalPerguntasNum').innerText = perguntasAtivas.length;
+    }
+    
+    // ==================== FUNÇÕES PRINCIPAIS ====================
+    function inicializarQuiz() {
+        perguntasAtivas = [...bancoPerguntas];
+        respostas = new Array(perguntasAtivas.length).fill(null);
+        perguntaAtual = 0;
+        adaptacaoRealizada = false;
+        
+        document.getElementById('totalPerguntasNum').innerText = perguntasAtivas.length;
+        
+        const usuario = JSON.parse(localStorage.getItem("usuario_auditasim") || '{}');
+        const nomeEmpresa = usuario.empresa || usuario.nome || sessionStorage.getItem("quiz_usuario_nome") || "Cliente";
+        document.getElementById('nomeUsuario').innerText = nomeEmpresa;
+        
+        carregarPergunta();
+        atualizarBotoes();
+    }
+    
+    function carregarPergunta() {
+        const pergunta = perguntasAtivas[perguntaAtual];
+        if(!pergunta) return;
+        
+        const respostaAtual = respostas[perguntaAtual];
+        
+        const html = `
+            <div class="mb-4">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#D4A017]/10 text-[#D4A017]">
+                        <i class="fas fa-tag mr-1"></i> ${pergunta.categoria}
+                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
+                        ${perguntaAtual + 1} de ${perguntasAtivas.length}
+                    </span>
+                </div>
+                <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 mb-5 leading-relaxed">
+                    ${pergunta.texto}
+                </h2>
+            </div>
+            <div class="space-y-3">
+                ${pergunta.opcoes.map((opcao, idx) => `
+                    <div onclick="selecionarResposta(${perguntaAtual}, ${opcao.valor}, '${escapeHtml(opcao.texto)}')" 
+                        class="option-card p-3 md:p-4 rounded-xl ${respostaAtual && respostaAtual.valor === opcao.valor ? 'selected' : ''}">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <div class="w-5 h-5 rounded-full border-2 ${respostaAtual && respostaAtual.valor === opcao.valor ? 'border-[#D4A017] bg-[#D4A017]' : 'border-gray-300'} flex items-center justify-center">
+                                    ${respostaAtual && respostaAtual.valor === opcao.valor ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-gray-700 font-medium text-sm md:text-base">${escapeHtml(opcao.texto)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        
+        document.getElementById('questionContent').innerHTML = html;
+        atualizarProgresso();
+    }
+    
+    function selecionarResposta(indice, valor, texto) {
+        const pergunta = perguntasAtivas[indice];
+        respostas[indice] = {
+            valor: valor,
+            texto: texto,
+            pergunta: pergunta.texto,
+            categoria: pergunta.categoria
+        };
+        
+        avaliarDesempenhoIA();
+        carregarPergunta();
+    }
+    
+    function proximaPergunta() {
+        if(respostas[perguntaAtual] === null) {
+            alert("⚠️ Por favor, selecione uma opção antes de continuar");
+            return;
+        }
+        
+        if(perguntaAtual < perguntasAtivas.length - 1) {
+            perguntaAtual++;
+            carregarPergunta();
+            atualizarBotoes();
+        } else {
+            finalizarDiagnostico();
+        }
+    }
+    
+    function perguntaAnterior() {
+        if(perguntaAtual > 0) {
+            perguntaAtual--;
+            carregarPergunta();
+            atualizarBotoes();
+        }
+    }
+    
+    function atualizarBotoes() {
+        const btnProximo = document.getElementById('btnProximo');
+        const btnAnterior = document.getElementById('btnAnterior');
+        
+        if(perguntaAtual === perguntasAtivas.length - 1) {
+            btnProximo.innerHTML = '<span>Finalizar</span> <i class="fas fa-check-circle ml-1 md:ml-2"></i>';
+        } else {
+            btnProximo.innerHTML = '<span>Próxima</span> <i class="fas fa-arrow-right ml-1 md:ml-2"></i>';
+        }
+        btnAnterior.disabled = (perguntaAtual === 0);
+    }
+    
+    function finalizarDiagnostico() {
+        let pontuacaoTotal = 0;
+        let pontuacaoMaxima = perguntasAtivas.length * 5;
+        
+        respostas.forEach(resposta => {
+            if(resposta) pontuacaoTotal += resposta.valor;
+        });
+        
+        const percentual = Math.round((pontuacaoTotal / pontuacaoMaxima) * 100);
+        
+        const recomendacoes = respostas.filter(r => r && r.valor <= 2).map(r => ({
+            pergunta: r.pergunta,
+            sugestao: `Recomenda-se revisar e fortalecer este processo na sua empresa.`,
+            prioridade: r.valor === 1 ? "Alta" : "Média"
+        }));
+        
+        if(typeof window.salvarResultadoQuiz === 'function') {
+            window.salvarResultadoQuiz(pontuacaoTotal, perguntasAtivas.length, respostas, recomendacoes);
+        }
+        
+        sessionStorage.setItem("resultado_diagnostico", JSON.stringify({
+            pontuacao: pontuacaoTotal,
+            total: perguntasAtivas.length,
+            percentual: percentual,
+            respostas: respostas,
+            adaptacaoRealizada: adaptacaoRealizada
+        }));
+        
+        setTimeout(() => {
+            window.location.href = "resultado.html";
+        }, 500);
+    }
+    
+    function escapeHtml(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+    
+    document.addEventListener('DOMContentLoaded', inicializarQuiz);
+</script>
+</body>
+</html>

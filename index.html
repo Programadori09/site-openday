@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AuditaSim | Diagnóstico Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+        }
+        
+        /* Paleta de cores oficial AuditaSim */
+        .gold-vibrant { color: #F9C851; }
+        .gold-medium { color: #D4A017; }
+        .gold-dark { color: #8B5A2B; }
+        .bg-gold-vibrant { background: #F9C851; }
+        .bg-gold-medium { background: #D4A017; }
+        .bg-gold-dark { background: #8B5A2B; }
+        .border-gold-medium { border-color: #D4A017; }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+        
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #8B5A2B 0%, #D4A017 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 160, 23, 0.4);
+        }
+        
+        .card-premium {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .input-modern {
+            border: 2px solid #E5E7EB;
+            transition: all 0.2s;
+        }
+        
+        .input-modern:focus {
+            border-color: #D4A017;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.15);
+        }
+        
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F9C851 0%, #D4A017 50%, #8B5A2B 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, #D4A01720 0%, #F9C85120 100%);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 md:p-6">
+
+    <!-- Container principal -->
+    <div class="w-full max-w-6xl mx-auto">
+        
+        <!-- Card principal -->
+        <div class="card-premium overflow-hidden">
+            
+            <!-- Header com gradiente dourado -->
+            <div class="bg-gradient-to-r from-black via-black to-gray-900 p-8 text-center border-b border-gold-medium/20">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-[#D4A017] to-[#F9C851] mb-4 shadow-lg">
+                    <i class="fas fa-chart-line text-4xl text-black"></i>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight">
+                    <span class="gold-gradient-text">Audita</span><span class="text-white">Sim</span>
+                </h1>
+                <p class="text-gray-400 mt-3 text-lg max-w-md mx-auto">
+                    Sistema de diagnóstico inteligente de auditoria empresarial
+                </p>
+                <div class="flex items-center justify-center gap-2 mt-4">
+                    <span class="w-2 h-2 rounded-full bg-[#F9C851]"></span>
+                    <span class="text-xs text-gray-500">IA avançada • Relatórios precisos</span>
+                </div>
+            </div>
+            
+            <!-- Conteúdo principal -->
+            <div class="p-8 md:p-12">
+                
+                <!-- Área de boas-vindas (se já tiver dados) -->
+                <div id="welcomeArea" class="hidden mb-8 p-6 rounded-2xl bg-gradient-to-r from-[#D4A017]/5 to-[#F9C851]/5 border border-[#D4A017]/20">
+                    <div class="flex items-start justify-between flex-wrap gap-4">
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Bem-vindo de volta</p>
+                            <h2 id="welcomeName" class="text-2xl font-bold text-gray-800 mt-1"></h2>
+                            <p id="welcomeCompany" class="text-gray-600 text-sm mt-1"></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-400">Último diagnóstico</p>
+                            <p id="lastScore" class="text-2xl font-bold text-[#D4A017]"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formulário principal -->
+                <div class="max-w-xl mx-auto">
+                    <div class="text-center mb-6">
+                        <div class="inline-block px-4 py-1 rounded-full bg-[#D4A017]/10 text-[#D4A017] text-sm font-semibold mb-3">
+                            <i class="fas fa-clipboard-list mr-2"></i> Novo diagnóstico
+                        </div>
+                        <p class="text-gray-600 text-sm">
+                            Preencha os dados abaixo para iniciar a avaliação inteligente
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-user mr-2 text-[#D4A017]"></i>Teu nome
+                            </label>
+                            <input id="nomeInput" type="text" placeholder="Ex: João Silva"
+                                class="w-full p-4 border-2 border-gray-200 rounded-xl text-sm input-modern focus:border-[#D4A017] transition">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-building mr-2 text-[#D4A017]"></i>Nome da empresa
+                            </label>
+                            <input id="empresaInput" type="text" placeholder="Ex: Tech Solutions Ltda"
+                                class="w-full p-4 border-2 border-gray-200 rounded-xl text-sm input-modern focus:border-[#D4A017] transition">
+                        </div>
+                        
+                        <button onclick="iniciarDiagnostico()"
+                            class="btn-gold w-full text-black font-bold py-4 rounded-xl transition-all text-lg mt-4 flex items-center justify-center gap-2">
+                            <i class="fas fa-chart-line"></i>
+                            Iniciar Diagnóstico Inteligente
+                            <i class="fas fa-arrow-right text-sm"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Estatísticas rápidas -->
+                    <div class="mt-8 pt-6 border-t border-gray-100">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="p-3 rounded-xl bg-gray-50">
+                                <i class="fas fa-chart-simple text-[#D4A017] text-xl mb-1 block"></i>
+                                <span class="text-xs text-gray-500">Avaliação completa</span>
+                                <p class="text-sm font-bold text-gray-700">20+ indicadores</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-gray-50">
+                                <i class="fas fa-brain text-[#D4A017] text-xl mb-1 block"></i>
+                                <span class="text-xs text-gray-500">Relatório IA</span>
+                                <p class="text-sm font-bold text-gray-700">Análise inteligente</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botão para dashboard (se houver histórico) -->
+                <div id="dashboardBtnContainer" class="hidden text-center mt-8 pt-4">
+                    <button onclick="irParaDashboard()"
+                        class="px-6 py-2 border-2 border-[#D4A017] text-[#D4A017] rounded-xl font-semibold hover:bg-[#D4A017] hover:text-white transition-all">
+                        <i class="fas fa-chart-pie mr-2"></i> Ver Dashboard completo
+                    </button>
+                </div>
+                
+            </div>
+            
+            <!-- Footer -->
+            <div class="bg-gray-50 px-8 py-4 text-center border-t border-gray-100">
+                <p class="text-xs text-gray-400">
+                    <i class="fas fa-shield-alt mr-1 text-[#D4A017]"></i> 
+                    Os teus dados são guardados apenas neste dispositivo com segurança local
+                </p>
+            </div>
+        </div>
+        
+        <!-- Rodapé externo -->
+        <div class="text-center mt-6 text-gray-500 text-xs">
+            <span>© 2025 AuditaSim — Auditoria inteligente e conformidade financeira</span>
+        </div>
+    </div>
+
+    <!-- Script principal -->
+    <script src="js/script.js"></script>
+    
+    <script>
+        // Funções auxiliares que serão complementadas pelo script.js
+        // Mas já definimos as funções principais para evitar erros
+        
+        function iniciarDiagnostico() {
+            if(typeof window.iniciarDiagnosticoPrincipal === 'function') {
+                window.iniciarDiagnosticoPrincipal();
+            } else {
+                console.error('Script não carregado corretamente');
+                alert('Aguarde o carregamento completo da página');
+            }
+        }
+        
+        function irParaDashboard() {
+            if(typeof window.irParaDashboardPrincipal === 'function') {
+                window.irParaDashboardPrincipal();
+            } else {
+                window.location.href = "dashboard.html";
+            }
+        }
+        
+        // Carregar dados iniciais
+        function carregarDadosIniciais() {
+            const usuario = localStorage.getItem("usuario_auditasim");
+            if(usuario) {
+                const userData = JSON.parse(usuario);
+                if(userData.nome && userData.nome !== "Visitante") {
+                    document.getElementById('welcomeArea').classList.remove('hidden');
+                    document.getElementById('welcomeName').innerText = userData.nome;
+                    document.getElementById('welcomeCompany').innerText = userData.empresa || "Empresa não definida";
+                    
+                    // Mostrar último score
+                    const historico = userData.historico || [];
+                    if(historico.length > 0) {
+                        const ultimo = historico[historico.length - 1];
+                        document.getElementById('lastScore').innerHTML = `${ultimo.score || ultimo.pontuacao || 0}%`;
+                    } else {
+                        document.getElementById('lastScore').innerHTML = "—";
+                    }
+                    
+                    // Preencher os campos com dados existentes
+                    if(userData.nome) document.getElementById('nomeInput').value = userData.nome;
+                    if(userData.empresa) document.getElementById('empresaInput').value = userData.empresa;
+                    
+                    // Mostrar botão dashboard se houver histórico
+                    if(historico.length > 0) {
+                        document.getElementById('dashboardBtnContainer').classList.remove('hidden');
+                    }
+                }
+            }
+        }
+        
+        // Aguardar DOM carregado
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarDadosIniciais();
+        });
+    </script>
+</body>
+</html>

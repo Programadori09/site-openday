@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AuditaSim | Relatório do Diagnóstico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .gold-vibrant { color: #F9C851; }
+        .gold-medium { color: #D4A017; }
+        .gold-dark { color: #8B5A2B; }
+        .bg-gold-medium { background: #D4A017; }
+        .bg-gold-gradient { background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%); }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+        
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #8B5A2B 0%, #D4A017 100%);
+            transform: translateY(-2px);
+        }
+        
+        .card-premium {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recomendacao-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .recomendacao-item:hover {
+            background: rgba(212, 160, 23, 0.05);
+            transform: translateX(5px);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.5s ease forwards;
+        }
+        
+        .print-only {
+            display: none;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+            .card-premium {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="max-w-6xl mx-auto">
+    
+    <!-- Header do relatório -->
+    <div class="card-premium overflow-hidden mb-5">
+        <div class="bg-gradient-to-r from-black via-black to-gray-900 px-5 md:px-7 py-5 border-b border-[#D4A017]/20">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#D4A017] to-[#F9C851] flex items-center justify-center">
+                        <i class="fas fa-chart-line text-black text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-white">Audita<span class="text-[#F9C851]">Sim</span></h1>
+                        <p class="text-xs text-gray-400">Relatório de Diagnóstico Inteligente</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 no-print">
+                    <button onclick="window.print()" class="px-4 py-2 rounded-xl border border-[#D4A017] text-[#D4A017] hover:bg-[#D4A017] hover:text-black transition flex items-center gap-2 text-sm">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                    <button onclick="exportarPDF()" class="px-4 py-2 rounded-xl bg-[#D4A017] text-black font-semibold hover:bg-[#F9C851] transition flex items-center gap-2 text-sm">
+                        <i class="fas fa-file-pdf"></i> Exportar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info do cliente -->
+        <div class="px-5 md:px-7 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3 text-sm">
+                <i class="fas fa-building text-[#D4A017]"></i>
+                <span class="text-gray-600">Empresa:</span>
+                <span id="empresaNome" class="font-semibold text-gray-800">---</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+                <i class="fas fa-calendar-alt text-[#D4A017]"></i>
+                <span class="text-gray-600">Data:</span>
+                <span id="dataDiagnostico" class="font-semibold text-gray-800">---</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+                <i class="fas fa-robot text-[#D4A017]"></i>
+                <span class="text-gray-600">IA Adaptativa:</span>
+                <span id="iaStatus" class="font-semibold text-green-600">Ativa</span>
+            </div>
+        </div>
+        
+        <!-- Conteúdo principal -->
+        <div class="p-5 md:p-7">
+            
+            <!-- Score principal -->
+            <div class="text-center mb-8 animate-slide-up">
+                <div class="inline-block relative">
+                    <div class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gold-gradient flex items-center justify-center shadow-lg">
+                        <div class="w-28 h-28 md:w-36 md:h-36 rounded-full bg-white flex flex-col items-center justify-center">
+                            <span id="pontuacaoPercentual" class="text-3xl md:text-4xl font-bold text-[#D4A017]">0%</span>
+                            <span class="text-xs text-gray-500">Pontuação</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h2 id="nivelAuditoria" class="text-xl md:text-2xl font-bold text-gray-800">---</h2>
+                    <p id="descricaoNivel" class="text-gray-500 text-sm mt-1">---</p>
+                </div>
+            </div>
+            
+            <!-- Cards de estatísticas -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-clipboard-list text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Total Perguntas</p>
+                    <p id="totalPerguntas" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-check-circle text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Acertos (máx 5)</p>
+                    <p id="pontuacaoTotal" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-chart-line text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Média por Pergunta</p>
+                    <p id="mediaPergunta" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-trophy text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Classificação</p>
+                    <p id="classificacao" class="text-sm md:text-base font-bold text-gray-800">---</p>
+                </div>
+            </div>
+            
+            <!-- Gráfico de desempenho por categoria -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-chart-pie text-[#D4A017]"></i> Desempenho por Categoria
+                </h3>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <canvas id="categoriaChart" width="400" height="200" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+            
+            <!-- Recomendações inteligentes -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-lightbulb text-[#D4A017]"></i> Recomendações da IA
+                </h3>
+                <div id="recomendacoesList" class="space-y-3">
+                    <!-- Recomendações serão inseridas dinamicamente -->
+                </div>
+            </div>
+            
+            <!-- Resumo por categoria -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-chart-simple text-[#D4A017]"></i> Análise Detalhada
+                </h3>
+                <div id="analiseCategorias" class="space-y-3">
+                    <!-- Análise será inserida dinamicamente -->
+                </div>
+            </div>
+            
+            <!-- Área de ação -->
+            <div class="flex flex-wrap gap-3 justify-center no-print pt-4 border-t border-gray-100">
+                <button onclick="novoDiagnostico()" class="btn-gold px-6 py-2.5 rounded-xl text-black font-bold transition flex items-center gap-2">
+                    <i class="fas fa-redo-alt"></i> Novo Diagnóstico
+                </button>
+                <button onclick="verDashboard()" class="px-6 py-2.5 rounded-xl border-2 border-[#D4A017] text-[#D4A017] font-semibold hover:bg-[#D4A017] hover:text-black transition flex items-center gap-2">
+                    <i class="fas fa-chart-pie"></i> Ver Dashboard
+                </button>
+                <button onclick="compartilharWhatsApp()" class="px-6 py-2.5 rounded-xl bg-[#25D366] text-white font-semibold hover:bg-[#20BD5A] transition flex items-center gap-2">
+                    <i class="fab fa-whatsapp"></i> Compartilhar
+                </button>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div class="text-center text-gray-500 text-xs py-4 no-print">
+        <span>© 2025 AuditaSim — Relatório gerado por IA • Diagnóstico completo de auditoria</span>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+    // ==================== CARREGAR DADOS DO DIAGNÓSTICO ====================
+    let resultadoData = null;
+    let graficoChart = null;
+    
+    function carregarResultado() {
+        // Tentar carregar do sessionStorage
+        const resultadoSalvo = sessionStorage.getItem("resultado_diagnostico");
+        
+        if(resultadoSalvo) {
+            resultadoData = JSON.parse(resultadoSalvo);
+        } else {
+            // Tentar carregar do localStorage (último resultado)
+            const ultimoResultado = localStorage.getItem("ultimo_resultado_quiz");
+            if(ultimoResultado) {
+                resultadoData = JSON.parse(ultimoResultado);
+            } else {
+                // Dados de fallback
+                resultadoData = {
+                    pontuacao: 65,
+                    total: 30,
+                    percentual: 65,
+                    respostas: [],
+                    adaptacaoRealizada: false
+                };
+            }
+        }
+        
+        // Carregar dados do usuário
+        const usuario = JSON.parse(localStorage.getItem("usuario_auditasim") || '{}');
+        const nomeEmpresa = usuario.empresa || usuario.nome || "Cliente";
+        document.getElementById('empresaNome').innerText = nomeEmpresa;
+        
+        // Data atual
+        const dataAtual = new Date();
+        document.getElementById('dataDiagnostico').innerText = dataAtual.toLocaleDateString('pt-PT') + ' ' + dataAtual.toLocaleTimeString('pt-PT');
+        
+        // IA Status
+        document.getElementById('iaStatus').innerHTML = resultadoData.adaptacaoRealizada ? 
+            '<i class="fas fa-check-circle text-green-500"></i> Adaptação aplicada' : 
+            '<i class="fas fa-microchip text-[#D4A017]"></i> Diagnóstico padrão';
+        
+        // Pontuação
+        const percentual = resultadoData.percentual || Math.round((resultadoData.pontuacao / (resultadoData.total * 5)) * 100);
+        document.getElementById('pontuacaoPercentual').innerText = `${percentual}%`;
+        document.getElementById('pontuacaoTotal').innerText = `${resultadoData.pontuacao} / ${resultadoData.total * 5}`;
+        document.getElementById('totalPerguntas').innerText = resultadoData.total;
+        
+        const media = (resultadoData.pontuacao / resultadoData.total).toFixed(1);
+        document.getElementById('mediaPergunta').innerText = media;
+        
+        // Nível de auditoria
+        let nivel = {};
+        if(percentual >= 80) {
+            nivel = { nome: "Excelente", descricao: "A sua empresa demonstra maturidade e robustez nos controlos internos.", cor: "#10B981", icone: "fas fa-crown" };
+        } else if(percentual >= 65) {
+            nivel = { nome: "Bom", descricao: "Processos bem estruturados, mas com oportunidades de melhoria.", cor: "#F9C851", icone: "fas fa-check-circle" };
+        } else if(percentual >= 50) {
+            nivel = { nome: "Regular", descricao: "Necessita melhorias significativas em várias áreas.", cor: "#D4A017", icone: "fas fa-chart-line" };
+        } else if(percentual >= 35) {
+            nivel = { nome: "Crítico", descricao: "Riscos moderados identificados. Ação necessária.", cor: "#F59E0B", icone: "fas fa-exclamation-triangle" };
+        } else {
+            nivel = { nome: "Urgente", descricao: "Ações corretivas urgentes são necessárias imediatamente.", cor: "#EF4444", icone: "fas fa-skull-crossbones" };
+        }
+        
+        document.getElementById('nivelAuditoria').innerHTML = `<i class="${nivel.icone} mr-2" style="color: ${nivel.cor}"></i>${nivel.nome}`;
+        document.getElementById('descricaoNivel').innerText = nivel.descricao;
+        document.getElementById('classificacao').innerHTML = `<span style="color: ${nivel.cor}">${nivel.nome}</span>`;
+        
+        // Processar categorias para gráfico
+        processarCategorias();
+        
+        // Gerar recomendações
+        gerarRecomendacoes();
+        
+        // Gerar análise detalhada
+        gerarAnaliseDetalhada();
+    }
+    
+    function processarCategorias() {
+        const respostas = resultadoData.respostas || [];
+        
+        // Mapeamento de categorias
+        const categoriasMap = {};
+        
+        respostas.forEach(resposta => {
+            if(resposta && resposta.categoria) {
+                const cat = resposta.categoria;
+                if(!categoriasMap[cat]) {
+                    categoriasMap[cat] = { soma: 0, count: 0, max: 5 };
+                }
+                categoriasMap[cat].soma += resposta.valor;
+                categoriasMap[cat].count++;
+            }
+        });
+        
+        const categorias = Object.keys(categoriasMap);
+        const medias = categorias.map(cat => (categoriasMap[cat].soma / categoriasMap[cat].count) * 20); // Converter para percentual
+        
+        // Criar gráfico
+        const ctx = document.getElementById('categoriaChart').getContext('2d');
+        
+        if(graficoChart) {
+            graficoChart.destroy();
+        }
+        
+        graficoChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: categorias,
+                datasets: [{
+                    label: 'Pontuação (%)',
+                    data: medias,
+                    backgroundColor: 'rgba(212, 160, 23, 0.7)',
+                    borderColor: '#D4A017',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.raw.toFixed(0)}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    function gerarRecomendacoes() {
+        const respostas = resultadoData.respostas || [];
+        const recomendacoes = [];
+        
+        // Filtrar respostas com baixa pontuação
+        respostas.forEach(resposta => {
+            if(resposta && resposta.valor <= 2) {
+                recomendacoes.push({
+                    categoria: resposta.categoria,
+                    pergunta: resposta.pergunta,
+                    pontuacao: resposta.valor,
+                    prioridade: resposta.valor === 1 ? "Alta" : "Média",
+                    acao: obterAcaoSugerida(resposta.categoria, resposta.valor)
+                });
+            }
+        });
+        
+        // Adicionar recomendações gerais se poucas específicas
+        if(recomendacoes.length < 3) {
+            recomendacoes.push({
+                categoria: "Melhoria Contínua",
+                pergunta: "Implementar auditorias internas regulares",
+                prioridade: "Média",
+                acao: "Estabelecer um calendário de auditorias internas semestrais com relatórios de acompanhamento."
+            });
+            recomendacoes.push({
+                categoria: "Tecnologia",
+                pergunta: "Automação de processos críticos",
+                prioridade: "Média",
+                acao: "Avaliar ferramentas de automação para processos manuais e repetitivos."
+            });
+        }
+        
+        // Ordenar por prioridade
+        recomendacoes.sort((a, b) => {
+            const prioridade = { Alta: 3, Média: 2, Baixa: 1 };
+            return prioridade[b.prioridade] - prioridade[a.prioridade];
+        });
+        
+        // Renderizar
+        const container = document.getElementById('recomendacoesList');
+        if(recomendacoes.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-8 bg-green-50 rounded-xl">
+                    <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
+                    <p class="text-gray-600">Parabéns! A sua empresa está com excelente desempenho.</p>
+                    <p class="text-gray-500 text-sm">Continue mantendo os bons padrões de controlo interno.</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = recomendacoes.map(rec => `
+                <div class="recomendacao-item p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full ${rec.prioridade === 'Alta' ? 'bg-red-100' : 'bg-yellow-100'} flex items-center justify-center flex-shrink-0">
+                            <i class="fas ${rec.prioridade === 'Alta' ? 'fa-exclamation-triangle text-red-500' : 'fa-clock text-yellow-600'} text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#D4A017]/10 text-[#D4A017]">${rec.categoria}</span>
+                                <span class="text-xs px-2 py-0.5 rounded-full ${rec.prioridade === 'Alta' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-700'}">Prioridade ${rec.prioridade}</span>
+                            </div>
+                            <p class="font-semibold text-gray-800 text-sm md:text-base">${rec.pergunta}</p>
+                            <p class="text-gray-600 text-sm mt-1">${rec.acao}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function obterAcaoSugerida(categoria, pontuacao) {
+        const acoes = {
+            "Governança": "Implementar políticas formais de governança e criar um comité de auditoria.",
+            "Controlo Interno": "Revisar a matriz de segregação de funções e implementar controles automáticos.",
+            "Gestão de Riscos": "Criar um mapa de riscos e plano de mitigação com responsáveis definidos.",
+            "Compliance": "Estabelecer programa de compliance com monitoramento contínuo.",
+            "Auditoria": "Contratar auditoria interna ou externa para avaliação independente.",
+            "Monitorização": "Implementar dashboard de KPIs com acompanhamento gerencial mensal.",
+            "Integridade": "Criar canal de denúncias e código de conduta acessível a todos.",
+            "Tecnologia": "Avaliar implementação de ERP ou ferramentas de automação.",
+            "Cultura": "Promover treinamentos periódicos sobre ética e conformidade.",
+            "Fornecedores": "Implementar política de due diligence para novos fornecedores.",
+            "Due Diligence": "Criar procedimento formal de verificação de parceiros.",
+            "Anticorrupção": "Implementar política anticorrupção com treinamentos obrigatórios.",
+            "Treinamento": "Estabelecer programa anual de capacitação em compliance.",
+            "Resiliência": "Desenvolver plano de continuidade de negócios e testá-lo.",
+            "Privacidade": "Implementar políticas LGPD com encarregado de proteção de dados.",
+            "Contabilidade": "Automatizar reconciliações e revisões contábeis.",
+            "Orçamento": "Implementar sistema de controle orçamentário com análises de desvio.",
+            "Compras": "Criar política de compras com níveis de aprovação claros.",
+            "Documentação": "Implementar sistema de gestão documental digital.",
+            "Segurança": "Contratar auditoria de segurança da informação anualmente."
+        };
+        
+        return acoes[categoria] || "Realizar diagnóstico aprofundado nesta área e implementar melhorias graduais.";
+    }
+    
+    function gerarAnaliseDetalhada() {
+        const respostas = resultadoData.respostas || [];
+        const categoriasResumo = {};
+        
+        respostas.forEach(resposta => {
+            if(resposta && resposta.categoria) {
+                if(!categoriasResumo[resposta.categoria]) {
+                    categoriasResumo[resposta.categoria] = { soma: 0, count: 0 };
+                }
+                categoriasResumo[resposta.categoria].soma += resposta.valor;
+                categoriasResumo[resposta.categoria].count++;
+            }
+        });
+        
+        const container = document.getElementById('analiseCategorias');
+        const categoriasOrdenadas = Object.keys(categoriasResumo).sort();
+        
+        container.innerHTML = categoriasOrdenadas.map(cat => {
+            const media = categoriasResumo[cat].soma / categoriasResumo[cat].count;
+            const percentual = (media / 5) * 100;
+            let status = '';
+            let cor = '';
+            
+            if(percentual >= 80) {
+                status = 'Excelente';
+                cor = 'text-green-600 bg-green-100';
+            } else if(percentual >= 60) {
+                status = 'Bom';
+                cor = 'text-blue-600 bg-blue-100';
+            } else if(percentual >= 40) {
+                status = 'Regular';
+                cor = 'text-yellow-600 bg-yellow-100';
+            } else {
+                status = 'Crítico';
+                cor = 'text-red-600 bg-red-100';
+            }
+            
+            return `
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-folder-open text-[#D4A017]"></i>
+                            <span class="font-semibold text-gray-800">${cat}</span>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded-full ${cor} font-semibold">${status}</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden mb-2">
+                        <div class="h-full bg-gradient-to-r from-[#D4A017] to-[#F9C851] rounded-full" style="width: ${percentual}%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>Pontuação média: ${media.toFixed(1)}/5</span>
+                        <span>${Math.round(percentual)}% de conformidade</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // ==================== AÇÕES ====================
+    function novoDiagnostico() {
+        if(confirm("Iniciar um novo diagnóstico? O resultado atual será salvo no histórico.")) {
+            window.location.href = "quiz.html";
+        }
+    }
+    
+    function verDashboard() {
+        window.location.href = "dashboard.html";
+    }
+    
+    function compartilharWhatsApp() {
+        const percentual = document.getElementById('pontuacaoPercentual').innerText;
+        const nivel = document.getElementById('nivelAuditoria').innerText;
+        const empresa = document.getElementById('empresaNome').innerText;
+        const texto = `📊 *AuditaSim* - Relatório de Diagnóstico\n\n🏢 Empresa: ${empresa}\n📈 Pontuação: ${percentual}\n🎯 Classificação: ${nivel}\n\nDiagnóstico completo de auditoria e controlo interno. Disponível em: ${window.location.href}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+    }
+    
+    function exportarPDF() {
+        // Simular exportação - na prática usaria uma biblioteca como jsPDF
+        window.print();
+        alert("💡 Dica: Utilize a função 'Imprimir' e salve como PDF para guardar o relatório.");
+    }
+    
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', carregarResultado);
+</script>
+</body>
+</html>

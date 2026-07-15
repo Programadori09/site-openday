@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AuditaSim | Dashboard Executivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .gold-vibrant { color: #F9C851; }
+        .gold-medium { color: #D4A017; }
+        .gold-dark { color: #8B5A2B; }
+        .bg-gold-medium { background: #D4A017; }
+        .bg-gold-gradient { background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%); }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #D4A017 0%, #F9C851 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+        
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #8B5A2B 0%, #D4A017 100%);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-gold {
+            border: 2px solid #D4A017;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-gold:hover {
+            background: #D4A017;
+            color: #000;
+        }
+        
+        .card-premium {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #D4A017;
+        }
+        
+        .historico-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .historico-item:hover {
+            background: rgba(212, 160, 23, 0.05);
+            transform: translateX(5px);
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.5s ease forwards;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .badge-melhorou { background: #10B981; color: white; }
+        .badge-piorou { background: #EF4444; color: white; }
+        .badge-estavel { background: #D4A017; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="max-w-7xl mx-auto">
+    
+    <!-- Header -->
+    <div class="card-premium overflow-hidden mb-5">
+        <div class="bg-gradient-to-r from-black via-black to-gray-900 px-5 md:px-7 py-5 border-b border-[#D4A017]/20">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#D4A017] to-[#F9C851] flex items-center justify-center">
+                        <i class="fas fa-chart-pie text-black text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-white">Audita<span class="text-[#F9C851]">Sim</span></h1>
+                        <p class="text-xs text-gray-400">Dashboard Executivo</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="exportarDados()" class="px-4 py-2 rounded-xl border border-[#D4A017] text-[#D4A017] hover:bg-[#D4A017] hover:text-black transition flex items-center gap-2 text-sm">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                    <button onclick="limparHistorico()" class="px-4 py-2 rounded-xl border border-red-300 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center gap-2 text-sm">
+                        <i class="fas fa-trash-alt"></i> Limpar Histórico
+                    </button>
+                    <button onclick="novoDiagnostico()" class="btn-gold px-4 py-2 rounded-xl text-black font-semibold transition flex items-center gap-2 text-sm">
+                        <i class="fas fa-plus"></i> Novo Diagnóstico
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info do usuário -->
+        <div class="px-5 md:px-7 py-4 bg-gray-50 border-b border-gray-100">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-3 text-sm">
+                    <i class="fas fa-building text-[#D4A017]"></i>
+                    <span class="text-gray-600">Empresa:</span>
+                    <span id="empresaNome" class="font-semibold text-gray-800">---</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm">
+                    <i class="fas fa-user text-[#D4A017]"></i>
+                    <span class="text-gray-600">Responsável:</span>
+                    <span id="responsavelNome" class="font-semibold text-gray-800">---</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm">
+                    <i class="fas fa-calendar-alt text-[#D4A017]"></i>
+                    <span class="text-gray-600">Membro desde:</span>
+                    <span id="membroDesde" class="font-semibold text-gray-800">---</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Conteúdo principal -->
+        <div class="p-5 md:p-7">
+            
+            <!-- Cards de estatísticas -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8 animate-slide-up">
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-clipboard-list text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Total Diagnósticos</p>
+                    <p id="totalDiagnosticos" class="text-xl md:text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-chart-line text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Média Geral</p>
+                    <p id="mediaGeral" class="text-xl md:text-2xl font-bold text-gray-800">0%</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-trophy text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Melhor Resultado</p>
+                    <p id="melhorResultado" class="text-xl md:text-2xl font-bold text-green-600">0%</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-exclamation-triangle text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Pior Resultado</p>
+                    <p id="piorResultado" class="text-xl md:text-2xl font-bold text-red-600">0%</p>
+                </div>
+                <div class="stat-card rounded-xl p-3 md:p-4 text-center bg-white">
+                    <i class="fas fa-chart-simple text-[#D4A017] text-xl md:text-2xl mb-2"></i>
+                    <p class="text-xs text-gray-500">Tendência</p>
+                    <p id="tendencia" class="text-sm md:text-base font-bold">---</p>
+                </div>
+            </div>
+            
+            <!-- Gráfico de evolução -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-chart-line text-[#D4A017]"></i> Evolução dos Diagnósticos
+                </h3>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <canvas id="evolucaoChart" width="400" height="200" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+            
+            <!-- Estatísticas por nível -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Distribuição por nível -->
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-pie text-[#D4A017]"></i> Distribuição por Nível
+                    </h3>
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <canvas id="nivelChart" width="400" height="200" style="max-height: 250px;"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Melhores categorias -->
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-star text-[#D4A017]"></i> Insights Rápidos
+                    </h3>
+                    <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between p-2 border-b border-gray-200">
+                            <span class="text-gray-600">📈 Evolução recente</span>
+                            <span id="insightEvolucao" class="font-semibold">---</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 border-b border-gray-200">
+                            <span class="text-gray-600">🎯 Diagnósticos este mês</span>
+                            <span id="insightMes" class="font-semibold">---</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 border-b border-gray-200">
+                            <span class="text-gray-600">🏆 Maior evolução</span>
+                            <span id="insightEvolucaoMaior" class="font-semibold text-green-600">---</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2">
+                            <span class="text-gray-600">📊 Recomendações ativas</span>
+                            <span id="insightRecomendacoes" class="font-semibold text-[#D4A017]">---</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Histórico de diagnósticos -->
+            <div>
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-history text-[#D4A017]"></i> Histórico de Diagnósticos
+                </h3>
+                <div id="historicoList" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                    <!-- Histórico será inserido dinamicamente -->
+                </div>
+            </div>
+            
+            <!-- Botões de ação -->
+            <div class="flex flex-wrap gap-3 justify-center pt-6 mt-4 border-t border-gray-100">
+                <button onclick="novoDiagnostico()" class="btn-gold px-6 py-2.5 rounded-xl text-black font-bold transition flex items-center gap-2">
+                    <i class="fas fa-redo-alt"></i> Novo Diagnóstico
+                </button>
+                <button onclick="voltarHome()" class="px-6 py-2.5 rounded-xl border-2 border-gray-300 text-gray-600 font-semibold hover:bg-gray-50 transition flex items-center gap-2">
+                    <i class="fas fa-home"></i> Página Inicial
+                </button>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div class="text-center text-gray-500 text-xs py-4">
+        <span>© 2025 AuditaSim — Dashboard executivo com análise de tendências</span>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+    // ==================== VARIÁVEIS GLOBAIS ====================
+    let evolucaoChart = null;
+    let nivelChart = null;
+    let dadosUsuario = null;
+    
+    // ==================== CARREGAR DADOS ====================
+    function carregarDashboard() {
+        // Carregar usuário do localStorage
+        const usuarioSalvo = localStorage.getItem("usuario_auditasim");
+        
+        if(!usuarioSalvo) {
+            mostrarEmptyState();
+            return;
+        }
+        
+        dadosUsuario = JSON.parse(usuarioSalvo);
+        const historico = dadosUsuario.historico || [];
+        
+        // Atualizar informações do usuário
+        document.getElementById('empresaNome').innerText = dadosUsuario.empresa || "Não definida";
+        document.getElementById('responsavelNome').innerText = dadosUsuario.nome || "Visitante";
+        
+        if(dadosUsuario.dataCriacao) {
+            const dataCriacao = new Date(dadosUsuario.dataCriacao);
+            document.getElementById('membroDesde').innerText = dataCriacao.toLocaleDateString('pt-PT');
+        } else {
+            document.getElementById('membroDesde').innerText = "---";
+        }
+        
+        if(historico.length === 0) {
+            mostrarEmptyState();
+            return;
+        }
+        
+        // Calcular estatísticas
+        const estatisticas = calcularEstatisticas(historico);
+        
+        // Atualizar cards
+        document.getElementById('totalDiagnosticos').innerText = estatisticas.total;
+        document.getElementById('mediaGeral').innerHTML = `${estatisticas.media}%`;
+        document.getElementById('melhorResultado').innerHTML = `${estatisticas.melhor}%`;
+        document.getElementById('piorResultado').innerHTML = `${estatisticas.pior}%`;
+        
+        // Tendência
+        const tendenciaEl = document.getElementById('tendencia');
+        if(estatisticas.tendencia === 'melhorou') {
+            tendenciaEl.innerHTML = '<span class="badge-melhorou px-2 py-1 rounded-full text-xs">↑ Melhorando</span>';
+        } else if(estatisticas.tendencia === 'piorou') {
+            tendenciaEl.innerHTML = '<span class="badge-piorou px-2 py-1 rounded-full text-xs">↓ Piorando</span>';
+        } else {
+            tendenciaEl.innerHTML = '<span class="badge-estavel px-2 py-1 rounded-full text-xs">→ Estável</span>';
+        }
+        
+        // Gerar gráficos
+        gerarGraficoEvolucao(historico);
+        gerarGraficoNiveis(historico);
+        gerarInsights(historico, estatisticas);
+        renderizarHistorico(historico);
+    }
+    
+    function calcularEstatisticas(historico) {
+        const total = historico.length;
+        let soma = 0;
+        let melhor = 0;
+        let pior = 100;
+        
+        historico.forEach(item => {
+            const percentual = item.percentual || 0;
+            soma += percentual;
+            if(percentual > melhor) melhor = percentual;
+            if(percentual < pior) pior = percentual;
+        });
+        
+        const media = Math.round(soma / total);
+        
+        // Calcular tendência
+        let tendencia = 'estavel';
+        if(total >= 2) {
+            const ultimo = historico[0].percentual;
+            const anterior = historico[1].percentual;
+            if(ultimo > anterior + 5) tendencia = 'melhorou';
+            else if(ultimo < anterior - 5) tendencia = 'piorou';
+        }
+        
+        return { total, media, melhor, pior, tendencia };
+    }
+    
+    function gerarGraficoEvolucao(historico) {
+        const ctx = document.getElementById('evolucaoChart').getContext('2d');
+        
+        // Pegar últimos 10 diagnósticos (do mais antigo para o mais recente)
+        const ultimos = [...historico].reverse().slice(-10);
+        const labels = ultimos.map((item, idx) => {
+            const data = new Date(item.data);
+            return `${data.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })}`;
+        });
+        const dados = ultimos.map(item => item.percentual);
+        
+        if(evolucaoChart) evolucaoChart.destroy();
+        
+        evolucaoChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pontuação (%)',
+                    data: dados,
+                    borderColor: '#D4A017',
+                    backgroundColor: 'rgba(212, 160, 23, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#F9C851',
+                    pointBorderColor: '#D4A017',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Pontuação: ${context.raw}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { callback: (v) => v + '%' }
+                    }
+                }
+            }
+        });
+    }
+    
+    function gerarGraficoNiveis(historico) {
+        const ctx = document.getElementById('nivelChart').getContext('2d');
+        
+        // Contar por nível
+        const niveis = {
+            'Excelente': 0,
+            'Bom': 0,
+            'Regular': 0,
+            'Crítico': 0,
+            'Urgente': 0
+        };
+        
+        historico.forEach(item => {
+            const percentual = item.percentual;
+            if(percentual >= 80) niveis['Excelente']++;
+            else if(percentual >= 65) niveis['Bom']++;
+            else if(percentual >= 50) niveis['Regular']++;
+            else if(percentual >= 35) niveis['Crítico']++;
+            else niveis['Urgente']++;
+        });
+        
+        const labels = Object.keys(niveis).filter(n => niveis[n] > 0);
+        const dados = labels.map(l => niveis[l]);
+        const cores = ['#10B981', '#F9C851', '#D4A017', '#F59E0B', '#EF4444'];
+        
+        if(nivelChart) nivelChart.destroy();
+        
+        nivelChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dados,
+                    backgroundColor: cores.slice(0, labels.length),
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = dados.reduce((a, b) => a + b, 0);
+                                const percentual = ((context.raw / total) * 100).toFixed(1);
+                                return `${context.label}: ${context.raw} (${percentual}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    function gerarInsights(historico, estatisticas) {
+        // Evolução recente
+        if(historico.length >= 2) {
+            const ultimo = historico[0].percentual;
+            const anterior = historico[1].percentual;
+            const diferenca = ultimo - anterior;
+            if(diferenca > 0) {
+                document.getElementById('insightEvolucao').innerHTML = `<span class="text-green-600">↑ +${diferenca}%</span>`;
+            } else if(diferenca < 0) {
+                document.getElementById('insightEvolucao').innerHTML = `<span class="text-red-600">↓ ${diferenca}%</span>`;
+            } else {
+                document.getElementById('insightEvolucao').innerHTML = `<span class="text-gray-600">→ Estável</span>`;
+            }
+        } else {
+            document.getElementById('insightEvolucao').innerHTML = '<span class="text-gray-400">Dados insuficientes</span>';
+        }
+        
+        // Diagnósticos este mês
+        const dataAtual = new Date();
+        const mesAtual = dataAtual.getMonth();
+        const anoAtual = dataAtual.getFullYear();
+        const diagnosticosMes = historico.filter(item => {
+            const data = new Date(item.data);
+            return data.getMonth() === mesAtual && data.getFullYear() === anoAtual;
+        }).length;
+        document.getElementById('insightMes').innerText = diagnosticosMes;
+        
+        // Maior evolução
+        let maiorEvolucao = 0;
+        for(let i = 0; i < historico.length - 1; i++) {
+            const diff = historico[i].percentual - historico[i+1].percentual;
+            if(diff > maiorEvolucao) maiorEvolucao = diff;
+        }
+        if(maiorEvolucao > 0) {
+            document.getElementById('insightEvolucaoMaior').innerHTML = `+${maiorEvolucao}%`;
+        } else {
+            document.getElementById('insightEvolucaoMaior').innerHTML = '--';
+        }
+        
+        // Recomendações ativas
+        const totalRecomendacoes = historico[0]?.recomendacoes?.length || 0;
+        document.getElementById('insightRecomendacoes').innerText = totalRecomendacoes;
+    }
+    
+    function renderizarHistorico(historico) {
+        const container = document.getElementById('historicoList');
+        
+        if(historico.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state bg-gray-50 rounded-xl">
+                    <i class="fas fa-clipboard-list text-4xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500">Nenhum diagnóstico realizado ainda</p>
+                    <button onclick="novoDiagnostico()" class="mt-3 btn-gold px-4 py-2 rounded-xl text-black text-sm">Iniciar primeiro diagnóstico</button>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = historico.map((item, idx) => {
+            let nivelClass = '';
+            let nivelTexto = '';
+            const percentual = item.percentual;
+            
+            if(percentual >= 80) { nivelClass = 'bg-green-100 text-green-700'; nivelTexto = 'Excelente'; }
+            else if(percentual >= 65) { nivelClass = 'bg-blue-100 text-blue-700'; nivelTexto = 'Bom'; }
+            else if(percentual >= 50) { nivelClass = 'bg-yellow-100 text-yellow-700'; nivelTexto = 'Regular'; }
+            else if(percentual >= 35) { nivelClass = 'bg-orange-100 text-orange-700'; nivelTexto = 'Crítico'; }
+            else { nivelClass = 'bg-red-100 text-red-700'; nivelTexto = 'Urgente'; }
+            
+            // Calcular diferença em relação ao anterior
+            let diferencaHtml = '';
+            if(idx < historico.length - 1) {
+                const diff = item.percentual - historico[idx + 1].percentual;
+                if(diff > 0) {
+                    diferencaHtml = `<span class="text-green-600 text-xs ml-2">↑ +${diff}%</span>`;
+                } else if(diff < 0) {
+                    diferencaHtml = `<span class="text-red-600 text-xs ml-2">↓ ${diff}%</span>`;
+                }
+            }
+            
+            return `
+                <div class="historico-item p-4 rounded-xl bg-white border border-gray-100 shadow-sm" onclick="verDetalhes('${item.id}')">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-gold-gradient flex items-center justify-center">
+                                <span class="text-black font-bold text-lg">${percentual}%</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-semibold text-gray-800">${item.dataFormatada || formatarData(new Date(item.data))}</span>
+                                    ${diferencaHtml}
+                                </div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs px-2 py-0.5 rounded-full ${nivelClass}">${nivelTexto}</span>
+                                    <span class="text-xs text-gray-500">${item.pontuacao}/${item.totalPerguntas * 5} pontos</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="event.stopPropagation(); verRelatorio('${item.id}')" class="text-[#D4A017] hover:text-[#F9C851] transition">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); compartilharResultado('${item.id}')" class="text-[#25D366] hover:text-[#20BD5A] transition">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-3 w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gold-gradient rounded-full" style="width: ${percentual}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    function formatarData(data) {
+        return data.toLocaleDateString('pt-PT') + ' ' + data.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    function mostrarEmptyState() {
+        document.getElementById('totalDiagnosticos').innerText = '0';
+        document.getElementById('mediaGeral').innerText = '0%';
+        document.getElementById('melhorResultado').innerText = '0%';
+        document.getElementById('piorResultado').innerText = '0%';
+        document.getElementById('tendencia').innerHTML = '<span class="text-gray-400">--</span>';
+        
+        document.getElementById('historicoList').innerHTML = `
+            <div class="empty-state bg-gray-50 rounded-xl">
+                <i class="fas fa-chart-line text-4xl text-gray-300 mb-3"></i>
+                <p class="text-gray-500">Nenhum diagnóstico realizado ainda</p>
+                <p class="text-gray-400 text-sm mt-1">Realize o primeiro diagnóstico para ver estatísticas</p>
+                <button onclick="novoDiagnostico()" class="mt-3 btn-gold px-4 py-2 rounded-xl text-black text-sm">Iniciar Diagnóstico</button>
+            </div>
+        `;
+        
+        const ctx = document.getElementById('evolucaoChart')?.getContext('2d');
+        if(ctx && evolucaoChart) evolucaoChart.destroy();
+    }
+    
+    // ==================== AÇÕES ====================
+    function novoDiagnostico() {
+        window.location.href = "quiz.html";
+    }
+    
+    function voltarHome() {
+        window.location.href = "index.html";
+    }
+    
+    function exportarDados() {
+        if(!dadosUsuario || !dadosUsuario.historico || dadosUsuario.historico.length === 0) {
+            alert("Nenhum dado para exportar");
+            return;
+        }
+        
+        let csvContent = "Data,Percentual,Pontuação,Total Perguntas,Nível\n";
+        dadosUsuario.historico.forEach(item => {
+            csvContent += `${item.dataFormatada},${item.percentual}%,${item.pontuacao},${item.totalPerguntas},${item.nivel?.nome || '---'}\n`;
+        });
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', `auditasim_historico_${dadosUsuario.empresa || 'empresa'}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        alert("✅ Histórico exportado com sucesso!");
+    }
+    
+    function limparHistorico() {
+        if(confirm("⚠️ ATENÇÃO: Isso irá apagar todo o histórico de diagnósticos. Esta ação não pode ser desfeita. Deseja continuar?")) {
+            if(dadosUsuario) {
+                dadosUsuario.historico = [];
+                localStorage.setItem("usuario_auditasim", JSON.stringify(dadosUsuario));
+                localStorage.removeItem("ultimo_resultado_quiz");
+                carregarDashboard();
+                alert("🗑️ Histórico limpo com sucesso!");
+            }
+        }
+    }
+    
+    function verDetalhes(id) {
+        const diagnostico = dadosUsuario?.historico?.find(item => item.id == id);
+        if(diagnostico) {
+            sessionStorage.setItem("resultado_diagnostico", JSON.stringify(diagnostico));
+            window.location.href = "resultado.html";
+        }
+    }
+    
+    function verRelatorio(id) {
+        verDetalhes(id);
+    }
+    
+    function compartilharResultado(id) {
+        const diagnostico = dadosUsuario?.historico?.find(item => item.id == id);
+        if(diagnostico) {
+            const empresa = dadosUsuario.empresa || "Empresa";
+            const mensagem = `📊 *AuditaSim* - Relatório de Diagnóstico\n\n🏢 Empresa: ${empresa}\n📅 Data: ${diagnostico.dataFormatada}\n📈 Pontuação: ${diagnostico.percentual}%\n🏆 Classificação: ${diagnostico.nivel?.nome || '---'}\n\nDiagnóstico completo de auditoria empresarial.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+    }
+    
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', carregarDashboard);
+</script>
+</body>
+</html>
